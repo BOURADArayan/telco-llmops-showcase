@@ -14,6 +14,6 @@ GPASS=$(kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.
 
 echo
 echo "Step 3 done."
-echo "  Grafana:   kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 &   -> http://localhost:3000"
+echo "  Grafana:   kubectl -n monitoring port-forward svc/monitoring-grafana 3001:80 &   -> http://localhost:3001"
 echo "  login:     admin / $GPASS"
 echo "  dashboard: import monitoring/grafana-dashboard.json (or run the curl command in the README)"

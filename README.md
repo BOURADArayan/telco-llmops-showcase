@@ -111,18 +111,18 @@ Requires Helm.
 
 ```bash
 ./scripts/3-observe.sh
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80   # open http://localhost:3000
+kubectl -n monitoring port-forward svc/monitoring-grafana 3001:80   # open http://localhost:3001 (3001 avoids clashes with a local Grafana)
 ```
 
 Import the dashboard (from the UI, or with curl while the port-forward runs):
 
 ```bash
 GPASS=$(kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
-curl -s -u admin:$GPASS -H "Content-Type: application/json" -X POST http://localhost:3000/api/dashboards/db \
+curl -s -u admin:$GPASS -H "Content-Type: application/json" -X POST http://localhost:3001/api/dashboards/db \
   -d "{\"dashboard\": $(cat monitoring/grafana-dashboard.json), \"overwrite\": true}"
 ```
 
-Then open `http://localhost:3000/d/llm-cpu` to see generation speed, prompt speed, requests in progress and CPU usage of the model.
+Then open `http://localhost:3001/d/llm-cpu` to see generation speed, prompt speed, requests in progress and CPU usage of the model.
 
 ### Troubleshooting
 
