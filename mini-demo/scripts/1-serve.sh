@@ -13,7 +13,14 @@ if [ -r /proc/sys/fs/inotify/max_user_instances ] && \
   exit 1
 fi
 
-kind get clusters | grep -qx llmops-demo || kind create cluster --name llmops-demo
+if kind get clusters 2>/dev/null | grep -x llmops-demo >/dev/null; then
+  echo ">> cluster llmops-demo already exists"
+else
+  kind create cluster --name llmops-demo
+fi
+# Always point kubectl at this cluster (even if the context was removed or changed).
+kind export kubeconfig --name llmops-demo
+kubectl cluster-info >/dev/null
 
 kubectl apply -k k8s/base
 echo ">> waiting for the model server (first start downloads ~400 MB)"
