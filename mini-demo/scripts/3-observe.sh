@@ -10,8 +10,10 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   -n monitoring --create-namespace --wait --timeout 10m
 kubectl apply -f monitoring/podmonitor.yaml
 
+GPASS=$(kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+
 echo
 echo "Step 3 done."
-echo "  Grafana:   kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 -> http://localhost:3000"
-echo "  login:     admin / \$(kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)"
-echo "  then import monitoring/grafana-dashboard.json"
+echo "  Grafana:   kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 &   -> http://localhost:3000"
+echo "  login:     admin / $GPASS"
+echo "  dashboard: import monitoring/grafana-dashboard.json (or run the curl command in the README)"

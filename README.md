@@ -114,7 +114,15 @@ Requires Helm.
 kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80   # open http://localhost:3000
 ```
 
-Import `monitoring/grafana-dashboard.json` to see generation speed, prompt speed, requests in progress and CPU usage of the model.
+Import the dashboard (from the UI, or with curl while the port-forward runs):
+
+```bash
+GPASS=$(kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d)
+curl -s -u admin:$GPASS -H "Content-Type: application/json" -X POST http://localhost:3000/api/dashboards/db \
+  -d "{\"dashboard\": $(cat monitoring/grafana-dashboard.json), \"overwrite\": true}"
+```
+
+Then open `http://localhost:3000/d/llm-cpu` to see generation speed, prompt speed, requests in progress and CPU usage of the model.
 
 ### Troubleshooting
 
@@ -123,6 +131,12 @@ If the pod stays `Pending` and `kubectl -n kube-system get pods` shows `kube-pro
 ```bash
 sudo sysctl fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512
 ./scripts/down.sh && ./scripts/1-serve.sh
+```
+
+If Argo CD does not pick up a new commit, force it to re-read the repository:
+
+```bash
+kubectl -n argocd annotate application llm-server argocd.argoproj.io/refresh=hard --overwrite
 ```
 
 ### Clean up
