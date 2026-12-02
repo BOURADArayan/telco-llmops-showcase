@@ -4,6 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 for bin in kind kubectl; do command -v "$bin" >/dev/null || { echo "missing: $bin"; exit 1; }; done
 
+# kind needs enough inotify watches/instances, otherwise kube-proxy crashes
+# with "too many open files" and pods stay Pending forever.
+if [ -r /proc/sys/fs/inotify/max_user_instances ] && \
+   { [ "$(cat /proc/sys/fs/inotify/max_user_instances)" -lt 512 ] || [ "$(cat /proc/sys/fs/inotify/max_user_watches)" -lt 524288 ]; }; then
+  echo "Your inotify limits are too low for kind. Run this first, then retry:"
+  echo "  sudo sysctl fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512"
+  exit 1
+fi
+
 kind get clusters | grep -qx llmops-demo || kind create cluster --name llmops-demo
 
 kubectl apply -k k8s/base

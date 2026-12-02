@@ -116,6 +116,15 @@ kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80   # open http:
 
 Import `monitoring/grafana-dashboard.json` to see generation speed, prompt speed, requests in progress and CPU usage of the model.
 
+### Troubleshooting
+
+If the pod stays `Pending` and `kubectl -n kube-system get pods` shows `kube-proxy` in `CrashLoopBackOff` with `too many open files`, raise the inotify limits and recreate the cluster:
+
+```bash
+sudo sysctl fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512
+./scripts/down.sh && ./scripts/1-serve.sh
+```
+
 ### Clean up
 
 ```bash
