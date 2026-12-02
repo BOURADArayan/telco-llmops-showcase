@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ff6b3d"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8d95a1"/>
+    </marker>
+    <style>
+      .box{fill:#12161d;stroke:#2a313c;stroke-width:1.5}
+      .hot{fill:#1a1512;stroke:#ff6b3d;stroke-width:1.5}
+      .t{fill:#eceef1;font-size:17px;font-weight:700}
+      .s{fill:#8d95a1;font-size:13px}
+      .m{fill:#8d95a1;font-size:12px;font-family:DejaVu Sans Mono, Menlo, monospace}
+      .lbl{fill:#ff9a75;font-size:12.5px;font-family:DejaVu Sans Mono, Menlo, monospace}
+      .line{stroke:#ff6b3d;stroke-width:1.8;fill:none}
+      .dash{stroke:#8d95a1;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1280" height="640" fill="#0a0c10"/>
+  <text x="40" y="50" fill="#eceef1" font-size="24" font-weight="700">Telco cloud-native LLMOps: CPU model serving with GitOps</text>
+  <text x="40" y="76" class="s">Mini-demo: step 1 serve on CPU · step 2 GitOps with Argo CD (+ chat UI) · step 3 observe. Runs on a laptop, no GPU.</text>
+
+  <!-- left: dev + git + ci -->
+  <rect class="box" x="40" y="130" width="200" height="74" rx="12"/>
+  <text x="62" y="162" class="t">Engineer</text>
+  <text x="62" y="186" class="m">edits model.env</text>
+
+  <rect class="box" x="40" y="270" width="200" height="90" rx="12"/>
+  <text x="62" y="302" class="t">Git repository</text>
+  <text x="62" y="326" class="m">mini-demo/k8s/</text>
+  <text x="62" y="344" class="m">kustomize manifests</text>
+
+  <rect class="box" x="40" y="430" width="200" height="120" rx="12"/>
+  <text x="62" y="462" class="t">CI pipeline</text>
+  <text x="62" y="488" class="m">1 validate</text>
+  <text x="62" y="508" class="m">2 smoke-test (kind)</text>
+  <text x="62" y="528" class="m">3 release</text>
+
+  <path class="line" d="M140 204V266" marker-end="url(#a)"/>
+  <text x="152" y="240" class="lbl">git push</text>
+  <path class="line" d="M140 360V426" marker-end="url(#a)"/>
+  <text x="152" y="398" class="lbl">trigger</text>
+
+  <!-- cluster -->
+  <rect x="320" y="110" width="712" height="490" rx="18" fill="none" stroke="#3a4250" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="344" y="140" class="m">kind cluster  ·  local Kubernetes</text>
+
+  <rect class="box" x="350" y="270" width="200" height="90" rx="12"/>
+  <text x="372" y="302" class="t">Argo CD</text>
+  <text x="372" y="326" class="m">auto-sync</text>
+  <text x="372" y="344" class="m">prune + self-heal</text>
+  <path class="line" d="M346 315H244" marker-end="url(#a)"/>
+  <text x="258" y="304" class="lbl">pull</text>
+
+  <!-- namespace llm-demo -->
+  <rect x="610" y="160" width="400" height="310" rx="14" fill="#0f1218" stroke="#2a313c"/>
+  <text x="632" y="188" class="m">namespace llm-demo</text>
+
+  <rect class="hot" x="632" y="206" width="356" height="150" rx="12"/>
+  <text x="654" y="236" class="t">Pod llm-server</text>
+  <rect class="box" x="654" y="252" width="150" height="86" rx="8"/>
+  <text x="668" y="276" fill="#eceef1" font-size="13.5" font-weight="700">init: fetch-model</text>
+  <text x="668" y="298" class="m">curl GGUF</text>
+  <text x="668" y="316" class="m">once, cached</text>
+  <rect class="box" x="818" y="252" width="152" height="86" rx="8"/>
+  <text x="832" y="276" fill="#eceef1" font-size="13.5" font-weight="700">llama.cpp server</text>
+  <text x="832" y="298" class="m">:8080 · CPU only</text>
+  <text x="832" y="316" class="m">/v1 · /metrics</text>
+
+  <rect class="box" x="632" y="380" width="110" height="66" rx="10"/>
+  <text x="648" y="408" fill="#eceef1" font-size="14.5" font-weight="700">PVC</text>
+  <text x="648" y="430" class="m">GGUF model</text>
+  <rect class="box" x="756" y="380" width="110" height="66" rx="10"/>
+  <text x="772" y="408" fill="#eceef1" font-size="14.5" font-weight="700">Service</text>
+  <text x="772" y="430" class="m">:8080 /v1</text>
+  <rect class="hot" x="880" y="380" width="108" height="66" rx="10"/>
+  <text x="894" y="408" fill="#eceef1" font-size="14.5" font-weight="700">Chat UI</text>
+  <text x="894" y="430" class="m">GitOps only</text>
+  <path class="dash" d="M880 413H870" marker-end="url(#g)"/>
+
+  <path class="line" d="M554 315H628" marker-end="url(#a)"/>
+  <text x="560" y="304" class="lbl">deploy</text>
+  <path class="dash" d="M690 338V376" marker-end="url(#g)"/>
+  <path class="dash" d="M840 338V376" marker-end="url(#g)"/>
+
+  <!-- monitoring -->
+  <rect class="box" x="350" y="490" width="200" height="80" rx="12"/>
+  <text x="372" y="522" class="t">Prometheus</text>
+  <text x="372" y="546" class="m">PodMonitor 15 s</text>
+  <rect class="box" x="610" y="500" width="400" height="70" rx="12"/>
+  <text x="632" y="530" class="t">Grafana</text>
+  <text x="632" y="552" class="m">tokens/s · requests · CPU</text>
+  <path class="dash" d="M970 300H1018V478H450V486" marker-end="url(#g)"/>
+  <text x="1020" y="420" class="lbl" text-anchor="end"> </text>
+  <text x="1008" y="470" class="lbl" text-anchor="end">scrape /metrics</text>
+  <path class="line" d="M554 532H606" marker-end="url(#a)"/>
+
+  <!-- outside: HF + client -->
+  <rect class="box" x="1060" y="190" width="160" height="80" rx="12"/>
+  <text x="1080" y="222" class="t">Hugging Face</text>
+  <text x="1080" y="246" class="m">Qwen2.5 0.5B Q4</text>
+  <path class="dash" d="M1056 230H1000V245H729V249" marker-end="url(#g)"/>
+
+  <rect class="box" x="1060" y="374" width="160" height="80" rx="12"/>
+  <text x="1080" y="406" class="t">Users</text>
+  <text x="1080" y="430" class="m">browser · curl</text>
+  <path class="line" d="M1056 414H992" marker-end="url(#a)"/>
+  <text x="1000" y="400" class="lbl"> </text>
+</svg>

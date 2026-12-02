@@ -1,0 +1,22 @@
+name: validate-manifests
+
+on:
+  push:
+    paths: ["mini-demo/**", ".github/workflows/**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render with kustomize
+        run: |
+          kubectl kustomize mini-demo/k8s/base   > base.yaml
+          kubectl kustomize mini-demo/k8s/gitops > rendered.yaml
+      - name: Validate against Kubernetes schemas
+        run: |
+          docker run --rm -v "$PWD:/w" ghcr.io/yannh/kubeconform:latest \
+            -strict -summary -ignore-missing-schemas /w/base.yaml /w/rendered.yaml
+      - name: Check shell scripts
+        run: shellcheck mini-demo/scripts/*.sh

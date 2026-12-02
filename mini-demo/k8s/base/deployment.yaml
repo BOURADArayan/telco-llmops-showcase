@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-server
+  namespace: llm-demo
+  labels:
+    app: llm-server
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate            # one pod at a time owns the model volume
+  selector:
+    matchLabels:
+      app: llm-server
+  template:
+    metadata:
+      labels:
+        app: llm-server
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      initContainers:
+        # Downloads the GGUF model once; skipped when it is already on the volume.
+        - name: fetch-model
+          image: curlimages/curl:8.10.1
+          envFrom:
+            - configMapRef:
+                name: model-config
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              FILE="/models/${MODEL_NAME}.gguf"
+              if [ -s "$FILE" ]; then echo "model already present: $FILE"; exit 0; fi
+              echo "downloading $MODEL_URL"
+              curl -fL --retry 3 -o "$FILE.part" "$MODEL_URL"
+              mv "$FILE.part" "$FILE"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server
+          envFrom:
+            - configMapRef:
+                name: model-config
+          command: ["sh", "-c"]
+          args:
+            - >
+              exec /app/llama-server
+              -m /models/${MODEL_NAME}.gguf
+              --host 0.0.0.0 --port 8080
+              -c ${CONTEXT_SIZE} -t ${THREADS}
+              --metrics
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "1", memory: "1Gi" }
+            limits:   { cpu: "2", memory: "2Gi" }
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store

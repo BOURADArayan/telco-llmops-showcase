@@ -1,0 +1,46 @@
+# Reference pipeline for GitLab (the course uses GitLab; this GitHub repo
+# runs the same checks with GitHub Actions in .github/workflows/validate.yml).
+#
+# Flow: validate the manifests -> smoke-test the model in a throwaway kind
+# cluster -> on main, Argo CD picks up the change (pull-based GitOps, so
+# the pipeline never needs cluster credentials for production).
+
+stages: [validate, smoke-test, release]
+
+variables:
+  K8S_DIR: mini-demo/k8s/gitops
+
+validate:
+  stage: validate
+  image: alpine/k8s:1.30.4
+  script:
+    - kubectl kustomize "$K8S_DIR" > rendered.yaml
+    - kubeconform -strict -summary -ignore-missing-schemas rendered.yaml
+  artifacts:
+    paths: [rendered.yaml]
+    expire_in: 1 week
+
+smoke-test:
+  stage: smoke-test
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - changes: [mini-demo/k8s/**/*]
+  script:
+    - apk add --no-cache bash curl python3 kubectl kind || true
+    - kind create cluster --name ci
+    - kubectl apply -k mini-demo/k8s/base
+    - kubectl -n llm-demo rollout status deploy/llm-server --timeout=900s
+    - kubectl -n llm-demo port-forward svc/llm-server 8080:8080 &
+    - sleep 5 && bash mini-demo/scripts/ask.sh "Reply with the word OK."
+
+release:
+  stage: release
+  image: alpine:3.20
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - echo "Merged to $CI_DEFAULT_BRANCH; Argo CD will sync $K8S_DIR automatically."

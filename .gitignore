@@ -1,0 +1,7 @@
+*.gguf
+*.part
+rendered.yaml
+base.yaml
+.env
+kubeconfig*
+.DS_Store

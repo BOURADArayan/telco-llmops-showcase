@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# STEP 1: serve a small model on CPU in a local kind cluster and use it from the terminal.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for bin in kind kubectl; do command -v "$bin" >/dev/null || { echo "missing: $bin"; exit 1; }; done
+
+kind get clusters | grep -qx llmops-demo || kind create cluster --name llmops-demo
+
+kubectl apply -k k8s/base
+echo ">> waiting for the model server (first start downloads ~400 MB)"
+kubectl -n llm-demo rollout status deploy/llm-server --timeout=900s
+
+echo
+echo "Step 1 done. Try it from the terminal:"
+echo "  kubectl -n llm-demo port-forward svc/llm-server 8080:8080 &"
+echo "  ./scripts/ask.sh \"What is a 5G network slice?\""

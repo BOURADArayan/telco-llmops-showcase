@@ -1,0 +1,14 @@
+# Step 2: what Argo CD deploys from Git = the model server (step 1)
+# plus a chat interface. The chat UI is only ever deployed through GitOps.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: llm-demo
+resources:
+  - ../base
+  - chat-ui/deployment.yaml
+  - chat-ui/service.yaml
+configMapGenerator:
+  - name: chat-ui
+    files:
+      - index.html=chat-ui/index.html
+      - default.conf=chat-ui/nginx.conf

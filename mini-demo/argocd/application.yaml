@@ -1,0 +1,21 @@
+# Argo CD watches mini-demo/k8s/gitops (model server + chat UI) on the main branch and keeps the cluster in sync.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: llm-server
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/BOURADArayan/telco-llmops-showcase.git
+    targetRevision: main
+    path: mini-demo/k8s/gitops
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: llm-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

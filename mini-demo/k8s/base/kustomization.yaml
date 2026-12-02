@@ -1,0 +1,19 @@
+# Step 1: the model server only. Used from the terminal (kubectl + curl).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: llm-demo
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+# The ConfigMap name gets a content hash, so any change to model.env
+# produces a new rollout automatically.
+configMapGenerator:
+  - name: model-config
+    envs:
+      - model.env
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: telco-llmops-showcase
+    includeSelectors: false

@@ -1,0 +1,16 @@
+# Lets the Prometheus Operator (kube-prometheus-stack) scrape llama.cpp's /metrics.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: llm-server
+  namespace: llm-demo
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: llm-server
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
